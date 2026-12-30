@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chase Mobile - Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+
+  :root {
+    --chase-blue: #0d6ebd;
+    --chase-dark: #00305c;
+    --chase-accent: #117aca;
+    --chase-gray: #f4f5f6;
+    --chase-text: #333333;
+    --success: #2e7d32;
+    --alert-bg: #fff8e1;
+    --alert-border: #ffb300;
+  }
+
+  body { background: #eef1f4; color: var(--chase-text); }
+
+  /* ===== LOGIN PAGE ===== */
+  #loginPage {
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; background: #fff; padding: 40px 20px;
+  }
+  .chase-logo {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .chase-mark {
+    width: 44px; height: 44px; background: var(--chase-blue);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .chase-mark svg { width: 26px; height: 26px; fill: #fff; }
+  .chase-logo span { font-size: 30px; font-weight: 700; color: var(--chase-blue); letter-spacing: -1px; }
+  .login-sub { color: #54606d; font-size: 15px; margin-bottom: 40px; }
+  .login-box { width: 100%; max-width: 360px; }
+  .login-box label {
+    display: block; font-size: 13px; font-weight: 600; color: #54606d;
+    margin: 18px 0 6px;
+  }
+  .login-box input {
+    width: 100%; padding: 14px 12px; font-size: 16px;
+    border: 1px solid #b8c1c9; border-radius: 4px; outline: none;
+  }
+  .login-box input:focus { border-color: var(--chase-blue); box-shadow: 0 0 0 2px rgba(13,110,189,.2); }
+  #loginBtn {
+    width: 100%; margin-top: 28px; padding: 15px; font-size: 16px; font-weight: 700;
+    color: #fff; background: var(--chase-blue); border: none; border-radius: 6px; cursor: pointer;
+  }
+  #loginBtn:hover { background: var(--chase-dark); }
+  #loginError { color: #c62828; font-size: 13px; margin-top: 12px; display: none; text-align: center; }
+  .login-links { margin-top: 24px; text-align: center; font-size: 14px; }
+  .login-links a { color: var(--chase-blue); text-decoration: none; display: block; margin: 6px 0; }
+
+  /* ===== DASHBOARD ===== */
+  #dashboard { display: none; min-height: 100vh; background: var(--chase-gray); padding-bottom: 70px; }
+
+  header {
+    background: var(--chase-dark); color: #fff; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-left .chase-mark { background: #fff; width: 34px; height: 34px; }
+  .header-left .chase-mark svg { fill: var(--chase-blue); width: 20px; height: 20px; }
+  .header-left span { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+  .header-icons { display: flex; gap: 18px; font-size: 20px; }
+  .header-icons .badge { position: relative; }
+  .header-icons .badge::after {
+    content: "3"; position: absolute; top: -6px; right: -8px;
+    background: #d32f2f; color: #fff; font-size: 10px; font-weight: 700;
+    border-radius: 50%; padding: 2px 5px;
+  }
+
+  /* Notification alert */
+  .alert-box {
+    margin: 12px 16px; background: var(--alert-bg); border-left: 5px solid var(--alert-border);
+    padding: 12px 14px; border-radius: 6px; font-size: 14px; color: #5d4037;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .alert-box strong { display: block; margin-bottom: 3px; color: #3e2723; }
+  .alert-close { background: none; border: none; font-size: 18px; cursor: pointer; color: #795548; }
+
+  /* Balance card */
+  .balance-card {
+    margin: 12px 16px; background: linear-gradient(135deg, var(--chase-blue), var(--chase-dark));
+    color: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 4px 12px rgba(0,48,92,.25);
+  }
+  .balance-card h3 { font-size: 14px; font-weight: 500; opacity: .85; }
+  .balance-amount { font-size: 34px; font-weight: 700; margin: 6px 0 2px; }
+  .balance-available { font-size: 12px; opacity: .8; }
+  .acct-num { font-size: 13px; margin-top: 14px; opacity: .9; letter-spacing: 2px; }
+
+  /* Quick actions */
+  .quick-actions {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin: 12px 16px; background: #fff; border-radius: 10px; padding: 14px;
+  }
+  .qa-item { text-align: center; font-size: 11px; color: var(--chase-dark); cursor: pointer; }
+  .qa-icon {
+    width: 44px; height: 44px; margin: 0 auto 6px; background: #e3f0fa;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;
+  }
+
+  /* Transactions */
+  .section-title { margin: 20px 16px 8px; font-size: 16px; font-weight: 700; color: var(--chase-dark); }
+  .txn-list { background: #fff; margin: 0 16px; border-radius: 10px; overflow: hidden; }
+  .txn {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid #eef1f4;
+  }
+  .txn:last-child { border-bottom: none; }
+  .txn-name { font-size: 14px; font-weight: 600; }
+  .txn-date { font-size: 12px; color: #7a8691; margin-top: 3px; }
+  .txn-amt { font-size: 14px; font-weight: 700; text-align: right; }
+  .txn-amt.credit { color: var(--success); }
+
+  /* Pop-note (persistent) */
+  .pop-note {
+    position: fixed; bottom: 76px; left: 16px; right: 16px;
+    background: #fff3cd; border: 1px solid #e0a800; color: #6b5300;
+    padding: 12px 16px; border-radius: 8px; font-size: 14px;
+    box-shadow: 0 3px 10px rgba(0,0,0,.15); z-index: 90;
+  }
+  .pop-note strong { color: #4e3b00; }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #fff; display: flex; justify-content: space-around;
+    padding: 10px 0; border-top: 1px solid #dfe4e8; z-index: 95;
+  }
+  .nav-item { text-align: center; font-size: 11px; color: #54606d; cursor: pointer; }
+  .nav-item.active { color: var(--chase-blue); font-weight: 700; }
+  .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+
+  @media (min-width: 600px) {
+    .balance-card, .txn-list, .alert-box, .pop-note { max-width: 520px; margin-left: auto; margin-right: auto; }
+    .quick-actions { max-width: 520px; margin-left: auto; margin-right: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage">
+  <div class="chase-logo">
+    <div class="chase-mark">
+      <svg viewBox="0 0 24 24"><path d="M10 0h4v10h10v4H14v10h-4V14H0v-4h10V0z"/></svg>
+    </div>
+    <span>Chase</span>
+  </div>
+  <p class="login-sub">Sign in to your account</p>
+  <div class="login-box">
+    <form id="loginForm" onsubmit="return doLogin(event)">
+      <label for="username">Username</label>
+      <input type="text" id="username" placeholder="Username" required>
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Password" required>
+      <p id="loginError">Incorrect username or password. Please try again.</p>
+      <button type="submit" id="loginBtn">Log On</button>
+    </form>
+    <div class="login-links">
+      <a href="#">Forgot username/password?</a>
+      <a href="#">Enroll in online banking</a>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <header>
+    <div class="header-left">
+      <div class="chase-mark">
+        <svg viewBox="0 0 24 24"><path d="M10 0h4v10h10v4H14v10h-4V14H0v-4h10V0z"/></svg>
+      </div>
+      <span>Chase</span>
+    </div>
+    <div class="header-icons">
+      <span>🔍</span>
+      <span class="badge">🔔</span>
+      <span>👤</span>
+    </div>
+  </header>
+
+  <div class="alert-box">
+    <div>
+      <strong>⚠ Account Alert</strong>
+      A service fee charge is required to provided amount which is <strong>$679</strong>.
+    </div>
+    <button class="alert-close" onclick="this.parentElement.style.display='none'">✕</button>
+  </div>
+
+  <div class="balance-card">
+    <h3>Total Balance — Chase Total Checking</h3>
+    <div class="balance-amount">$20,432.21</div>
+    <div class="balance-available">Available balance</div>
+    <div class="acct-num">Checking •••• 4871</div>
+  </div>
+
+  <div class="quick-actions">
+    <div class="qa-item"><div class="qa-icon">💸</div>Zelle®</div>
+    <div class="qa-item"><div class="qa-icon">➕</div>Deposit</div>
+    <div class="qa-item"><div class="qa-icon">📤</div>Transfer</div>
+    <div class="qa-item"><div class="qa-icon">💳</div>Pay Bills</div>
+  </div>
+
+  <div class="section-title">Recent Transactions</div>
+  <div class="txn-list">
+    <div class="txn"><div><div class="txn-name">WALMART SUPERCENTER #2145</div><div class="txn-date">Dec 27, 2026</div></div><div class="txn-amt">-$86.42</div></div>
+    <div class="txn"><div><div class="txn-name">DIRECT DEPOSIT - PAYROLL</div><div class="txn-date">Dec 24, 2026</div></div><div class="txn-amt credit">+$2,914.06</div></div>
+    <div class="txn"><div><div class="txn-name">NETFLIX SUBSCRIPTION</div><div class="txn-date">Dec 20, 2026</div></div><div class="txn-amt">-$15.49</div></div>
+    <div class="txn"><div><div class="txn-name">SHELL OIL 574829</div><div class="txn-date">Nov 3, 2025</div></div><div class="txn-amt">-$52.18</div></div>
+    <div class="txn"><div><div class="txn-name">AMAZON.COM*MK4TR</div><div class="txn-date">Aug 14, 2024</div></div><div class="txn-amt">-$129.99</div></div>
+    <div class="txn"><div><div class="txn-name">ATM WITHDRAWAL - CHASE 3RD AVE</div><div class="txn-date">Feb 9, 2023</div></div><div class="txn-amt">-$200.00</div></div>
+    <div class="txn"><div><div class="txn-name">MONTHLY SERVICE FEE</div><div class="txn-date">Jun 30, 2021</div></div><div class="txn-amt">-$12.00</div></div>
+    <div class="txn"><div><div class="txn-name">TARGET T-2087 HARTFORD CT</div><div class="txn-date">Sep 17, 2019</div></div><div class="txn-amt">-$67.83</div></div>
+    <div class="txn"><div><div class="txn-name">CHECK DEPOSIT MOBILE</div><div class="txn-date">Mar 5, 2018</div></div><div class="txn-amt credit">+$450.00</div></div>
+  </div>
+
+  <div class="pop-note">
+    📌 <strong>Notice:</strong> A service fee charge is required to provided amount which is <strong>$679</strong>.
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active"><span class="nav-icon">🏠</span>Home</div>
+    <div class="nav-item"><span class="nav-icon">📊</span>Activity</div>
+    <div class="nav-item"><span class="nav-icon">📤</span>Pay & Transfer</div>
+    <div class="nav-item"><span class="nav-icon">💳</span>Cards</div>
+    <div class="nav-item"><span class="nav-icon">⚙️</span>More</div>
+  </div>
+</div>
+
+<script>
+  function doLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value.trim();
+    if (user === 'Elizabeth5291' && pass === 'Jeffelizabeth') {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+    return false;
+  }
+</script>
+</body>
+</html>
